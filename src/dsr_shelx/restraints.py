@@ -254,12 +254,6 @@ class Restraints():
         Additionally, the ring adjacent atoms are added and new chunks created.
 
         returns list of flat chunks.
-
-        >>> from dbfile import ParseDB
-        >>> gdb = ParseDB('./src/dsr_shelx/dsr_db.txt')
-        >>> res = Restraints('benzene', gdb)
-        >>> sorted(res.make_flat_restraints())
-        [['C1', 'C2', 'C3', 'C4'], ['C3', 'C4', 'C5', 'C6']]
         """
         import networkx as nx
         list_of_rings = sorted(nx.cycle_basis(self._G))

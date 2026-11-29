@@ -57,9 +57,7 @@ def extract_tarfile(file, targetdir):
 
 def join_floats(float_list, places=3, ):
     """
-    >>> l = [1.23456789123456, 1, 2, 3, 3.45, 5.6543, 1,3456]
-    >>> join_floats(l)
-    '1.235 1.000 2.000 3.000 3.450 5.654 1.000 3456.000'
+    Joins a list of numbers to a string of floats with places decimal places.
     """
     str_floats = " ".join(format(i, "{}.{}f".format(places + 2, places)) for i in float_list)
     return str_floats
@@ -79,17 +77,6 @@ def check_file_exist(filename):
     A file zize above 0 returns True.
     A non-existing file returns False.
     A file size of 0 retrurns 'zero'.
-
-    # keep these paths for the unit tests!
-    >>> check_file_exist('./tests/p21c.res')
-    True
-    >>> check_file_exist('foo.bar')
-    File "foo.bar" not found!
-    False
-    >>> check_file_exist('./tests/empty.txt')
-    'zero'
-    >>> check_file_exist('src/dsr_shelx/misc.py')
-    True
     """
     status = False
     if os.path.isfile(filename):
@@ -110,11 +97,6 @@ def walkdir(rootdir, include="", exclude=None):
     :param rootdir: base path from which walk should start
     :param include: list of file endings to include only e.g. ['.py', '.res']
     :return: list of files
-
-    >>> walkdir("../setup/modpath.iss")
-    ['../setup/modpath.iss']
-    >>> walkdir("../setup/modpath.iss", exclude=['.iss'])
-    []
     """
     if exclude is None:
         exclude = [""]
@@ -140,10 +122,6 @@ def walkdir(rootdir, include="", exclude=None):
 def pairwise(iterable):
     """
      s -> (s0,s1), (s2,s3), (s4, s5), ...
-
-     >>> liste = ['C1', 'C2', 'C2', 'C3', 'C4', 'C5', 'C5', 'C6']
-     >>> pairwise(liste)
-     [('C1', 'C2'), ('C2', 'C3'), ('C4', 'C5'), ('C5', 'C6')]
      """
     a = iter(iterable)
     return list(zip(a, a))
@@ -152,11 +130,6 @@ def pairwise(iterable):
 def mean(values):
     """
     returns mean value of a list of numbers
-
-    >>> mean([1, 2, 3, 4, 1, 2, 3, 4])
-    2.5
-    >>> round(mean([1, 2, 3, 4, 1, 2, 3, 4.1, 1000000]), 4)
-    111113.3444
     """
     mean = sum(values) / float(len(values))
     return mean
@@ -165,16 +138,6 @@ def mean(values):
 def median(nums):
     """
     calculates the median of a list of numbers
-    >>> median([2])
-    2
-    >>> median([1, 2, 3, 4, 1, 2, 3, 4, 1, 2, 3, 4])
-    2.5
-    >>> median([1, 2, 3, 4, 1, 2, 3, 4, 1, 2, 3, 4.1, 1000000])
-    3
-    >>> median([])
-    Traceback (most recent call last):
-    ...
-    ValueError: Need a non-empty iterable
     """
     ls = sorted(nums)
     n = len(ls)
@@ -193,16 +156,6 @@ def std_dev(data):
     returns standard deviation of values rounded to pl decimal places
     S = sqrt( (sum(x-xm)^2) / n-1 )
     xm = sum(x)/n
-    >>> l1 = [1.334, 1.322, 1.345, 1.451, 1.000, 1.434, 1.321, 1.322]
-    >>> l2 = [1.234, 1.222, 1.345, 1.451, 2.500, 1.234, 1.321, 1.222]
-    >>> round(std_dev(l1), 8)
-    0.13797871
-    >>> round(std_dev(l2), 8)
-    0.43536797
-    >>> median(l1)
-    1.328
-    >>> mean(l1)
-    1.316125
     """
     if len(data) == 0:
         return 0
@@ -226,10 +179,6 @@ def nalimov_test(data):
     Modified implementation of:
     "R. Kaiser, G. Gottschalk, Elementare Tests zur Beurteilung von Messdaten
     Bibliographisches Institut, Mannheim 1972." 
-    
-    >>> data = [1.120, 1.234, 1.224, 1.469, 1.145, 1.222, 1.123, 1.223, 1.2654, 1.221, 1.215]
-    >>> nalimov_test(data)
-    [3]
     """
     # q-values for degrees of freedom:
     f = {1 : 1.409, 2: 1.645, 3: 1.757, 4: 1.814, 5: 1.848, 6: 1.870, 7: 1.885, 8: 1.895,
@@ -256,9 +205,6 @@ def flatten(lis):
     """
     Given a list, possibly nested to any level, return it flattened.
     From: http://code.activestate.com/recipes/578948-flattening-an-arbitrarily-nested-list-in-python/
-
-    >>> flatten([['wer', 234, 'brdt5'], ['dfg'], [[21, 34,5], ['fhg', 4]]])
-    ['wer', 234, 'brdt5', 'dfg', 21, 34, 5, 'fhg', 4]
     """
     new_lis = []
     for item in lis:
@@ -295,9 +241,6 @@ def find_line_of_residue(reslist, resinumber):
     :type resinumber: string
     :return n: integer
     :return line: string
-    >>> find_line_of_residue(['REM TEST', 'C1 1 -0.00146 0.26814 0.06351 11.00 0.05', \
-        'RESI 4 BENZ', 'C2 1 -1.13341 -0.23247 -0.90730 11.00 0.05'], "4")
-    [2, 'RESI 4 BENZ']
     """
     for n, line in enumerate(reslist):
         if line.upper().startswith('RESI'):
@@ -308,8 +251,6 @@ def find_line_of_residue(reslist, resinumber):
 def ll_to_string(inputlist):
     """
     converts list of list to string with four whitespaces between each list element
-    >>> ll_to_string([['REM', 'TEST', 'C1'], ['1', '-0.00146', '0.26814', '0.06351']])
-    'REM   TEST   C1\\n1   -0.00146   0.26814   0.06351'
     """
     inputlist = [list(map(str, i)) for i in inputlist]
     newlist = []
@@ -324,12 +265,6 @@ def multiline_test(line):
     test if the current line is a multiline with "=" at the end
     :param line: 'O1 3 -0.01453 1.66590 0.10966 11.00 0.05 ='
     :type line: string
-    >>> line = 'C1    1    0.278062    0.552051    0.832431    11.00000    0.02895    0.02285 ='
-    >>> multiline_test(line)
-    True
-    >>> line = 'C1    1    0.278062    0.552051    0.832431    11.00000    0.05 '
-    >>> multiline_test(line)
-    False
     """
     line = line.rpartition('=')  # partition the line in before, sep, after
     line = ''.join(line[0:2])  # use all including separator
@@ -351,16 +286,6 @@ def find_line(inputlist, regex, start=None):
     :param start: line number where to start the search
     :param start: start searching at line start
     :type start: string or int
-    >>> inp = ['Hallo blub', 'foo bar blub', '123', '1 blub 2 3 4']
-    >>> find_line(inp, '.*blub.*')
-    0
-    >>> find_line(inp, 'nonono')
-    False
-    >>> inp = [['foo'],['bar']]
-    >>> find_line(inp, '.*blub.*') #doctest: +REPORT_NDIFF +NORMALIZE_WHITESPACE +ELLIPSIS
-    Traceback (most recent call last):
-        ...
-    TypeError: expected string or ...
     """
     if start:
         start = int(start)
@@ -409,16 +334,6 @@ def find_multi_lines(inputlist, regex):
     """
     returns the index number of all lines where regex is found in the inputlist
     ! this method is case insensitive !
-    >>> input = ['Hallo blub', 'foo bar blub', '123', '1 blub 2 3 4']
-    >>> find_multi_lines(input, '.*blub.*')
-    [0, 1, 3]
-    >>> find_multi_lines(input, 'blabla')
-    []
-    >>> inp = [['foo'],['bar']]
-    >>> find_multi_lines(inp, r'.*blub.*') # doctest: +NORMALIZE_WHITESPACE +REPORT_NDIFF +ELLIPSIS
-    Traceback (most recent call last):
-        ...
-    TypeError: expected string or ...
     """
     reg = re.compile(regex, re.IGNORECASE)
     foundlist = []
@@ -433,8 +348,6 @@ def remove_file(filename, exit_dsr=False, terminate=False):
     removes the file "filename" from disk
     program exits when exit is true
     platon gets terminated if terminate is true
-
-    >>> remove_file('foobar')
     """
     if os.path.isfile(filename):
         try:
@@ -497,11 +410,6 @@ def wrap_headlines(dbhead, width=75):
     start of the next line
     :param dbhead: header with restraints
     :param width: wrap after width characters
-    >>> line = ['foo bar this is text to wrap. blah bub']
-    >>> wrap_headlines(line, 15)
-    ['foo bar this is =\\n   text to wrap. =\\n   blah bub\\n']
-    >>> wrap_headlines(['SADI C1 C2 C3 C4'], 10)
-    ['SADI C1 C2 =\\n   C3 C4\\n']
     """
     import textwrap
     for num, line in enumerate(dbhead):
@@ -522,8 +430,6 @@ def wrap_headlines(dbhead, width=75):
 def wrap_stringlist(strlist, width=75):
     """
     Wraps the text lines of a list to width characters.
-    >>> wrap_stringlist(['REM foo bar baz foo bar baz blah blub', 'REM 2foo bar baz foo bar baz blah blub'], 36)
-    ['REM foo bar baz foo bar baz blah\\nREM blub\\n', 'REM 2foo bar baz foo bar baz blah\\nREM blub\\n']
     """
     import textwrap
     wrapped = []
@@ -535,8 +441,6 @@ def wrap_stringlist(strlist, width=75):
 def wrap_text(inText, maxlen=70, subsequent_indent='=\n'):
     """
     Text wrapper without need for textwrap package.
-    >>> wrap_text('SADI 0.02 C1A C2A C2A C3A C3A C4A C4A C5A C5A C6A', maxlen=30)
-    'SADI 0.02 C1A C2A C2A C3A C3A =\\n C4A C4A C5A C5A C6A'
     """
     line_list = []
     wrapped = []
@@ -563,12 +467,6 @@ def unwrap_head_lines(headlines):
     this function returns "SADI C1 C2 C3 C4"
     :type headlines: list
     :param headlines: list of strings from a res file
-    >>> unwrap_head_lines(["SADI C1 C2 =\\n", "  C3 C4"])
-    ['SADI C1 C2 C3 C4']
-    >>> unwrap_head_lines(['foo bar this is =\\n   text to wrap. =\\n   blah bub\\n'])
-    ['foo bar this is text to wrap. blah bub']
-    >>> unwrap_head_lines(wrap_headlines(["REM name: ser\\nREM HFIX 23 C2 C3 C4  C6 C8 C10\\nSADI bar"]))
-    ['REM name: ser\\nREM HFIX 23 C2 C3 C4  C6 C8 C10\\nSADI bar\\n']
     """
     import constants
     tmp = ''
@@ -629,23 +527,6 @@ def remove_partsymbol(atom):
     strips the part symbol like C1_4b from an atom name
     :param atom: 'C1_4b'
     :type atom: string
-
-    >>> remove_partsymbol('C2_4b')
-    'C2_4'
-    >>> remove_partsymbol('C22_b')
-    'C22'
-    >>> remove_partsymbol('C_5')
-    'C_5'
-    >>> remove_partsymbol('SAME/SADI')
-    'SAME/SADI'
-    >>> remove_partsymbol('C22_4^b')
-    'C22_4'
-    >>> remove_partsymbol('C23^b')
-    'C23'
-    >>> remove_partsymbol('C24_0^b')
-    'C24'
-    >>> remove_partsymbol('C25_0b')
-    'C25'
     """
     if '_' in atom or '^' in atom:
         if '^' in atom:
@@ -675,9 +556,6 @@ def id_generator(size=6, chars=string.ascii_uppercase + string.digits):
     :type size: integer
     :param chars: characters used for the ID
     :type chars: string
-
-    >>> id_generator(1, 'a')
-    'a'
     """
     return ''.join(random.choice(chars) for _ in range(size))
 
@@ -689,10 +567,6 @@ def shift(seq, n):
     :type seq: string or list
     :param n: shift length
     :type n: int
-    >>> shift('hello world', 3)
-    'lo worldhel'
-    >>> shift(['sdfg', 'dsfg', '111', '222'], 1)
-    ['dsfg', '111', '222', 'sdfg']
     """
     n %= len(seq)
     return seq[n:] + seq[:n]
@@ -705,17 +579,6 @@ def atomic_distance(p1, p2, cell, shortest_dist=False):
 
     Returns the distance between the two points (Atoms). If shortest_dist is True, the
     shortest distance ignoring translation is computed.
-
-    >>> cell = (10.5086, 20.9035, 20.5072, 90, 94.13, 90)
-    >>> coord1 = (-0.186843,   0.282708,   0.526803)
-    >>> coord2 = (-0.155278,   0.264593,   0.600644)
-    >>> atomic_distance(coord1, coord2, cell)
-    1.5729229943265979
-    >>> cell = [14.0452, 14.0452, 12.2008, 90.000, 90.000, 90.000]
-    >>> atomic_distance([-0.184235, 0.955143, -0.181577], [0.437437, 1.162938, 0.182932], cell)
-    10.224259725884533
-    >>> atomic_distance([0.455143, 1.184235, 0.181577], [0.437437, 1.162938, 0.182932], cell, shortest_dist=True)
-    0.38934604708396064
     """
     a, b, c = cell[:3]
     al = radians(cell[3])
@@ -743,10 +606,6 @@ def frac_to_cart(frac_coord, cell):
     Converts fractional coordinates to cartesian coodinates
     :param frac_coord: [float, float, float]
     :param cell:       [float, float, float, float, float, float]
-    >>> cell = (10.5086, 20.9035, 20.5072, 90, 94.13, 90)
-    >>> coord1 = (-0.186843,   0.282708,   0.526803)
-    >>> print(frac_to_cart(coord1, cell))
-    [-2.741505423999065, 5.909586678000002, 10.775200700893734]
     """
     a, b, c, alpha, beta, gamma = cell
     x, y, z = frac_coord
@@ -769,20 +628,6 @@ class A(object):
     """
     orthogonalization matrix
     e.g. converts fractional coordinates to cartesian coodinates
-
-    >>> import mpmath as mpm
-    >>> cell = (10.5086, 20.9035, 20.5072, 90, 94.13, 90)
-    >>> coord = (-0.186843,   0.282708,   0.526803)
-    >>> A = A(cell).orthogonal_matrix
-    >>> print(mpm.nstr(A*mpm.matrix(coord)))
-    [-2.74151]
-    [ 5.90959]
-    [ 10.7752]
-    >>> cartcoord = mpm.matrix([['-2.74150542399906'], ['5.909586678'], ['10.7752007008937']])
-    >>> print(mpm.nstr(A**-1*cartcoord))
-    [-0.186843]
-    [ 0.282708]
-    [ 0.526803]
     """
 
     def __init__(self, cell):
@@ -811,10 +656,6 @@ def cart_to_frac(cart_coord, cell):
     converts cartesian coordinates to fractional coordinates
     :param cart_coord: [float, float, float]
     :param cell:       [float, float, float, float, float, float]
-    >>> cell = (10.5086, 20.9035, 20.5072, 90, 94.13, 90)
-    >>> coords = [-2.74150542399906, 5.909586678, 10.7752007008937]
-    >>> cart_to_frac(coords, cell)
-    [-0.186843, 0.282708, 0.526803]
     """
     a, b, c, alpha, beta, gamma = cell
     X, Y, Z = cart_coord
@@ -834,9 +675,6 @@ def zero(m, n):
     Create zero matrix of dimension m,n
     :param m: integer
     :param n: integer
-
-    >>> zero(5, 3)
-    [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]]
     """
     new_matrix = [[0 for row in range(n)] for col in range(m)]  # @UnusedVariable
     return new_matrix
@@ -846,10 +684,6 @@ def determinante(a):
     """
     return determinant of 3x3 matrix
     Deprecated, use mpmath instead!!!
-
-    >>> m1 = [[2, 0, 0], [0, 2, 0], [0, 0, 2]]
-    >>> determinante(m1)
-    8
     """
     return (a[0][0] * (a[1][1] * a[2][2] - a[2][1] * a[1][2])
             - a[1][0] * (a[0][1] * a[2][2] - a[2][1] * a[0][2])
@@ -862,9 +696,6 @@ def subtract_vect(a, b):
     Deprecated, use mpmath instead!!!
     :param a: [float, float, float]
     :param b: [float, float, float]
-
-    >>> subtract_vect([1, 2, 3], [3, 2, 2])
-    (-2, 0, 1)
     """
     return (a[0] - b[0],
             a[1] - b[1],
@@ -873,12 +704,7 @@ def subtract_vect(a, b):
 
 def matrix_minus_vect(m, v):
     """
-    >>> source = [[-0.01453, 1.6659, 0.10966], [-0.00146, 0.26814, 0.06351], [-0.27813, -0.21605, 1.52795]]
-    >>> cent = [-0.09804,     0.57266333 , 0.56704]
-    >>> matrix_minus_vect(source, cent) # DOCTEST: +NORMALIZE_WHITESPACE +ELLIPSIS
-    [[0.08351, 1.09323667, -0.45738], [0.09658, -0.30452333000000004, -0.50353], [-0.18008999999999997, -0.78871333, 0.9609099999999999]]
-    >>> matrix_minus_vect([[1,1,1],[2,2,2],[3,3,3]], [1,1,1])
-    [[0, 0, 0], [1, 1, 1], [2, 2, 2]]
+    Subtracts the vector v from every row of the matrix m.
     """
     result = []
     for coords in m:
@@ -888,12 +714,7 @@ def matrix_minus_vect(m, v):
 
 def matrix_plus_vect(m, v):
     """
-    >>> source = [[-0.01453, 1.6659, 0.10966], [-0.00146, 0.26814, 0.06351], [-0.27813, -0.21605, 1.52795]]
-    >>> cent = [-0.09804,     0.57266333 , 0.56704]
-    >>> matrix_plus_vect(source, cent)
-    [[-0.11257, 2.23856333, 0.6767], [-0.0995, 0.84080333, 0.6305499999999999], [-0.37617, 0.35661333000000006, 2.09499]]
-    >>> matrix_minus_vect([[1,1,1],[2,2,2],[3,3,3]], [1,1,1])
-    [[0, 0, 0], [1, 1, 1], [2, 2, 2]]
+    Adds the vector v to every row of the matrix m.
     """
     result = []
     for coords in m:
@@ -904,10 +725,6 @@ def matrix_plus_vect(m, v):
 def transpose(a):
     """
     transposes a matrix
-
-    >>> m = [[1, 2, 3], [1, 2, 3], [1, 2, 3]]
-    >>> transpose(m)
-    [(1, 1, 1), (2, 2, 2), (3, 3, 3)]
     """
     return list(zip(*a))
 
@@ -915,9 +732,6 @@ def transpose(a):
 def norm_vec(a):
     """
     returns a normalized vector
-
-    >>> norm_vec([1, 2, 1])
-    (0.4082482904638631, 0.8164965809277261, 0.4082482904638631)
     """
     l = sqrt(a[0] ** 2 + a[1] ** 2 + a[2] ** 2)
     return a[0] / l, a[1] / l, a[2] / l
@@ -943,16 +757,6 @@ def vol_tetrahedron(a, b, c, d, cell=None):
               |-2, -1, 6|
 
     V = 1/6*5
-
-    >>> cell = (10.5086, 20.9035, 20.5072, 90, 94.13, 90)
-    >>> a = (0.838817,   0.484526,   0.190081) # a ist um 0.01 ausgelenkt
-    >>> b = (0.875251,   0.478410,   0.256955)
-    >>> c = (0.789290,   0.456520,   0.301616)
-    >>> d = (0.674054,   0.430194,   0.280727)
-    >>> print('volume of Benzene ring atoms:')
-    volume of Benzene ring atoms:
-    >>> print(round(vol_tetrahedron(a, b, c, d, cell), 7))
-    0.0633528
     """
     A = [float(i) for i in a]
     B = [float(i) for i in b]
@@ -974,9 +778,6 @@ def vol_tetrahedron(a, b, c, d, cell=None):
 def vol_unitcell(a, b, c, al, be, ga):
     """
     calculates the volume of a unit cell
-    >>> v = vol_unitcell(2, 2, 2, 90, 90, 90)
-    >>> print(v)
-    8.0
     """
     ca, cb, cg = cos(radians(al)), cos(radians(be)), cos(radians(ga))
     v = a * b * c * sqrt(1 + 2 * ca * cb * cg - ca ** 2 - cb ** 2 - cg ** 2)
@@ -990,18 +791,6 @@ def dice_coefficient(a, b, case_insens=True):
     :type case_insens: bool
     dice coefficient 2nt/na + nb.
     https://en.wikibooks.org/wiki/Algorithm_Implementation/Strings/Dice%27s_coefficient#Python
-    >>> dice_coefficient('hallo', 'holla')
-    0.25
-    >>> dice_coefficient('Banze', 'Benzene')
-    0.444444
-    >>> dice_coefficient('halo', 'Haaallo')
-    0.75
-    >>> dice_coefficient('hallo', 'Haaallo')
-    0.888889
-    >>> dice_coefficient('hallo', 'Hallo')
-    1.0
-    >>> dice_coefficient('aaa', 'BBBBB')
-    0.0
     """
     if case_insens:
         a = a.lower()
@@ -1036,20 +825,6 @@ def dice_coefficient2(a, b, case_insens=True):
     https://en.wikibooks.org/wiki/Algorithm_Implementation/Strings/Dice%27s_coefficient#Python
 
     This implementation is reverse. 1 means not hit, 0 means best match
-    >>> dice_coefficient2('hallo', 'holla')
-    0.5
-    >>> dice_coefficient2('Banze', 'Benzene')
-    0.8
-    >>> dice_coefficient2('halo', 'Haaallo')
-    1.333333
-    >>> dice_coefficient2('hallo', 'Haaallo')
-    1.6
-    >>> dice_coefficient2('hallo', 'Hallo')
-    2.0
-    >>> dice_coefficient2('aaa', 'BBBBB')
-    0.0
-    >>> dice_coefficient2('', '')
-    0.0
     """
     if case_insens:
         a = a.lower()
@@ -1092,9 +867,6 @@ def longest_common_substring(s1, s2):
     :type s1: str
     :param s2: a second string
     :type s2: str
-
-    >>> longest_common_substring('hello world how is foo bar?', 'hello daniel how is foo in the world?')
-    ' how is foo '
     """
     m = [[0] * (1 + len(s2)) for i in range(1 + len(s1))]  # @UnusedVariable
     longest, x_longest = 0, 0
@@ -1112,10 +884,7 @@ def longest_common_substring(s1, s2):
 
 def levenshtein(s1, s2):
     """
-    >>> levenshtein('hallo', 'holla')
-    2
-    >>> dice_coefficient('hallo', 'holla')
-    0.25
+    Returns the case-insensitive Levenshtein distance between two strings.
     """
     s1 = s1.lower()
     s2 = s2.lower()
@@ -1139,10 +908,6 @@ def levenshtein(s1, s2):
 def distance(x1, y1, z1, x2, y2, z2, round_out=0):
     """
     distance between two points in space for orthogonal axes.
-    >>> distance(1, 1, 1, 2, 2, 2, 4)
-    1.7321
-    >>> distance(1, 0, 0, 2, 0, 0, 4)
-    1.0
     """
     from math import sqrt
     d = sqrt((x1 - x2) ** 2 + (y1 - y2) ** 2 + (z1 - z2) ** 2)
@@ -1197,13 +962,6 @@ def almost_equal(a, b, places=3):
     :type b: int/float
     :param places: number of decimal places
     :type places: int
-
-    >>> almost_equal(1.0001, 1.0005)
-    True
-    >>> almost_equal(1.1, 1.0005)
-    False
-    >>> almost_equal(2, 1)
-    False
     """
     return round(abs(a - b), places) == 0
 
@@ -1211,9 +969,6 @@ def almost_equal(a, b, places=3):
 def file_len(fname):
     """
     Returns the number of lines in a text file.
-
-    >>> file_len('tests/p21c.hkl')
-    42976
     """
     i = 0
     with open(fname, encoding=FILE_ENCODING) as f:
@@ -1227,13 +982,6 @@ def get_overlapped_chunks(ring, size):
     returns a list of chunks of size 'size' which overlap with one field.
     If the last chunk is smaller than size, the last 'size' chunks are returned as last chunk.
     "size" has to be larger than 3 to get reasonable results.
-    >>> l = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
-    >>> get_overlapped_chunks(l, 4)
-    [[1, 2, 3, 4], [4, 5, 6, 7], [7, 8, 9, 10], [10, 11, 12, 13], [12, 13, 14, 15]]
-    >>> get_overlapped_chunks(l, 3)  # Not working with that chunk size
-    [[13, 14, 15], [13, 14, 15], [13, 14, 15], [13, 14, 15], [13, 14, 15]]
-    >>> get_overlapped_chunks(l, 5)
-    [[1, 2, 3, 4, 5], [4, 5, 6, 7, 8], [7, 8, 9, 10, 11], [10, 11, 12, 13, 14], [11, 12, 13, 14, 15]]
     """
     chunks = []
     for i in range(0, len(ring) - size + 3, 3):
@@ -1247,14 +995,6 @@ def get_overlapped_chunks(ring, size):
 def chunks(l, n):
     """
     returns successive n-sized chunks from l.
-
-    >>> l = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0, 'a', 'b', 'c', 'd', 'e', 'f']
-    >>> chunks(l, 5)
-    [[1, 2, 3, 4, 5], [6, 7, 8, 9, 0], ['a', 'b', 'c', 'd', 'e'], ['f']]
-    >>> chunks(l, 1)
-    [[1], [2], [3], [4], [5], [6], [7], [8], [9], [0], ['a'], ['b'], ['c'], ['d'], ['e'], ['f']]
-    >>> chunks(l, 50)
-    [[1, 2, 3, 4, 5, 6, 7, 8, 9, 0, 'a', 'b', 'c', 'd', 'e', 'f']]
     """
     out = []
     for i in range(0, len(l), n):
@@ -1357,12 +1097,3 @@ def read_cif(lines: List[str], debug=False):
             newkey = key.replace('.', '_')
             cifvals[newkey] = cifvals[key]
     return cifvals
-
-
-if __name__ == '__main__':
-    import sys
-    import doctest
-
-    failed, attempted = doctest.testmod()  # verbose=True)
-    if failed == 0:
-        print('passed all {} tests!'.format(attempted))

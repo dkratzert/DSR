@@ -25,3 +25,8 @@ class atomsTest(unittest.TestCase):
         num_of_atoms = len(atoms)
         self.assertEqual(num_of_atoms, 93)
         self.assertNotEqual(num_of_atoms, 42)
+
+
+def test_invert_atomic_coordinates_with_invalid_coordinates(capsys):
+    assert invert_atomic_coordinates([['C2', 1, 'd', 1, 2]]) == []
+    assert capsys.readouterr().out == 'Unable to invert fragment coordinates.\n'

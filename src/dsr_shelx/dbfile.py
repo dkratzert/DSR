@@ -32,13 +32,6 @@ def invert_atomic_coordinates(atoms):
     Inverts SHELXL atom coordinates.
 
     :param atoms: list of atom list
-
-    >>> atoms = [['C1', 1, 0.44, 0.21, -1.23 ], ['C2', 1, -1.44, -0.21, 21.23]]
-    >>> invert_atomic_coordinates(atoms)
-    [['C1', 1, -0.44, -0.21, 1.23], ['C2', 1, 1.44, 0.21, -21.23]]
-    >>> invert_atomic_coordinates([['C2', 1, 'd', 1, 2]])
-    Unable to invert fragment coordinates.
-    []
     """
     catoms = deepcopy(atoms)
     for line in catoms:
@@ -182,29 +175,6 @@ class ParseDB():
     def parse(self, dbpath: str = '', dbname: str = 'dsr_db') -> Dict[str, Dict[str, str]]:
         """
         This method returns all fragment name tags in the database
-
-        >>> dbpath = os.path.abspath('./src/dsr_shelx/dsr_db.txt')
-        >>> db = ParseDB(dbpath)
-        >>> db.parse(dbpath, 'dsr_db')['water']['name'] # doctest: +NORMALIZE_WHITESPACE +ELLIPSIS
-        'Water, H2O'
-        >>> db.parse(dbpath, 'dsr_db')['water']['comments']
-        []
-        >>> db.parse(dbpath, 'dsr_db')['water']['atoms'] # doctest: +NORMALIZE_WHITESPACE +ELLIPSIS
-        [['O1', 4, 0.0, 0.0, 0.0],
-        ['H1', 2, 0.9584, 0.0, 0.0],
-        ['H2', 2, -0.2392, 0.9281, 0.0]]
-        >>> db.parse(dbpath, 'dsr_db')['water']['cell'] # doctest: +NORMALIZE_WHITESPACE +ELLIPSIS
-        [1.0, 1.0, 1.0, 90.0, 90.0, 90.0]
-        >>> db.parse(dbpath, 'dsr_db')['water']['source'] # doctest: +NORMALIZE_WHITESPACE +ELLIPSIS
-        'pbe1pbe/6-311++G(3df,3pd), Ilia A. Guzei'
-        >>> db.parse(dbpath, 'dsr_db')['water']['resi'] # doctest: +NORMALIZE_WHITESPACE +ELLIPSIS
-        'H2O'
-        >>> db.parse(dbpath, 'dsr_db')['water']['restraints'] # doctest: +NORMALIZE_WHITESPACE +ELLIPSIS
-        ['DFIX 0.9584 0.001 O1 H1 O1 H2', 'DFIX 1.5150 0.001 H1 H2']
-        >>> db.parse(dbpath, 'dsr_db')['water']['dbname'] # doctest: +NORMALIZE_WHITESPACE +ELLIPSIS
-        'dsr_db'
-        >>> db.parse(dbpath, 'dsr_db')['water']['hfix'] # doctest: +NORMALIZE_WHITESPACE +ELLIPSIS
-        []
         """
         frag_tag = ''
         db: Dict[str, Dict[str, str]] = dict()
@@ -364,9 +334,7 @@ class ParseDB():
 
     def __iter__(self):
         """
-        >>> db = ParseDB('./src/dsr_shelx/dsr_db.txt')
-        >>> [x for x in db][:3]
-        ['12-dichlorobenz', '12-difluorobenz', '12c4']
+        Iterates over the sorted fragment names of the database.
         """
         # return iter(self.databases.keys()) #python2
         return iter(list(sorted(self.databases.keys())))
@@ -420,32 +388,6 @@ class ParseDB():
         """
         returns header information of the specific fragment:
         tag, Name/comment, source, cell, residue, dbtype, restr, atoms
-        >>> dbpath = os.path.abspath('./src/dsr_shelx/dsr_db.txt')
-        >>> db = ParseDB(dbpath)
-        >>> db.get_head_for_gui('benZene')
-        ... # doctest: +NORMALIZE_WHITESPACE
-        <tag>
-         benzene
-        </tag>
-        <comment>
-         Benzene, Benzol, Phenyl, C6H6
-        </comment>
-        <source>
-         UGEDEQ
-        </source>
-        <cell>
-         1;;1;;1;;90;;90;;90
-        </cell>
-        <residue>
-         BENZ
-        </residue>
-        <dbtype>
-         dsr_db
-        </dbtype>
-        <restr>
-         SADI 0.02 C1 C2 C2 C3 C3 C4 C4 C5 C5 C6 C6 C1;;SADI 0.04 C1 C5 C1 C3 C5 C3 C4 C2 C4 C6 C6 C2;;FLAT C1 > C6;;SIMU C1 > C6;;RIGU C1 > C6
-        </restr>
-
         """
         fragment = fragment.lower()
         print("<tag>\n", fragment, "\n</tag>")
@@ -540,19 +482,6 @@ class ParseDB():
         Returns pre-defined hfix instructions.
         :param fragment: fragment name
         :return: A string with the REM HFIX ... instruction
-        >>> from src.dsr_shelx.misc import wrap_headlines
-        >>> hf = ['REM HFIX 123 C1 C2 C3 C4 C5']
-        >>> wrap_headlines(hf, 18)
-        ['REM HFIX 123 C1 C2 =\\n   C3 C4 C5\\n']
-        >>> db = ParseDB('./src/dsr_shelx/dsr_db.txt')
-        >>> db.get_hfixes('Adamantane', 'ADAM')
-        ['REM HFIX_ADAM 23 C2 C3 C4 C6 C8 C10', 'REM HFIX_ADAM 13 C5 C7 C9']
-        >>> db.get_hfixes('Adamantane', '')
-        ['REM HFIX 23 C2 C3 C4 C6 C8 C10', 'REM HFIX 13 C5 C7 C9']
-        >>> db.get_restraints('Adamantane')
-        ['SADI C1 C2 C1 C3 C1 C4 C5 C6 C6 C7 C7 C8 C8 C9 C9 C10 C10 C5 C2 C9 C3 C7 C4 C5', 'SADI 0.04 C2 C3 C3 C4 C4 C2 C5 C9 C9 C7 C7 C5 C6 C10 C6 C8 C8 C10', 'SADI 0.05 C5 C8 C7 C10 C9 C6', 'SIMU C1 > C10', 'RIGU C1 > C10']
-        >>> db.get_hfixes('oc(cf3)3', '')
-        []
         """
         fragment = fragment.lower()
         try:
@@ -722,15 +651,6 @@ class ParseDB():
         ['C1', '1', '0.00146', '-0.26814', '-0.06351'], ... ]
         :param fragment: fragment name
         :type fragment: string
-
-        >>> db = ParseDB('./src/dsr_shelx/dsr_db.txt')
-        >>> db.get_atoms('water', cartesian=False) # doctest: +NORMALIZE_WHITESPACE
-        [['O1', 4, 0.0, 0.0, 0.0], ['H1', 2, 0.9584, 0.0, 0.0], ['H2', 2, -0.2392, 0.9281, 0.0]]
-        >>> db.get_atoms('isoprop', cartesian=True) # doctest: +NORMALIZE_WHITESPACE
-        [['O1', 1, 5.611626689944858, 4.650686219462244, 9.549527472636036],
-        ['C1', 1, 5.969103603542006, 3.2932494073414893, 9.793246423730249],
-        ['C2', 1, 4.814135175316713, 2.3627923165385942, 9.795180701119886],
-        ['C3', 1, 7.0650724256725805, 2.9180586416449548, 8.82997628369121]]
         """
         fragment = fragment.lower()
         try:
@@ -750,13 +670,6 @@ class ParseDB():
         # type: (str) -> list
         """
         returns the line with FRAG 17 cell from the dbentry
-        >>> db = ParseDB('./src/dsr_shelx/dsr_db.txt')
-        >>> db.get_cell('water')
-        [1.0, 1.0, 1.0, 90.0, 90.0, 90.0]
-        >>> db.get_cell('foobar')
-        Traceback (most recent call last):
-        ...
-        SystemExit
         """
         try:
             cell = [float(x) for x in self.databases[fragment.lower()]['cell']]
@@ -958,11 +871,6 @@ class ImportGRADE():
     def get_name_from_pdbfile(self) -> str:
         """
         get the fragment name from the pdbfile.txt file
-
-        >>> db = ParseDB('./src/dsr_shelx/dsr_db.txt')
-        >>> mog = ImportGRADE('./tests/test-data/ALA.gradeserver_all.tgz', db)
-        >>> mog.get_name_from_pdbfile()
-        'Alanine'
         """
         full_name = ''
         full_name_regex = re.compile(r'^.*Compound full name.*')
@@ -996,11 +904,6 @@ class ImportGRADE():
     def get_resi_from_pdbfile(self):
         """
         get the fragment name from the pdbfile.txt file
-
-        >>> db = ParseDB('./src/dsr_shelx/dsr_db.txt')
-        >>> mog = ImportGRADE('./tests/test-data/ALA.gradeserver_all.tgz', db)
-        >>> mog.get_resi_from_pdbfile()
-        'ALA'
         """
         resi_name = None
         resi_regex = re.compile(r'^HETATM\s+1.*')
@@ -1120,15 +1023,6 @@ class ImportGRADE():
         The name is also used as residue class, which can have only four characters in SHELXL.
         If the name already exists, a number is added as fourth character. Numbers with more
         than one digit replace the last characters of the name.
-
-        >>> ImportGRADE.make_unique_name('ABCD', [])
-        'ABC'
-        >>> ImportGRADE.make_unique_name('ABCD', ['abc'])
-        'ABC1'
-        >>> ImportGRADE.make_unique_name('ALA', ['ala', 'ala1'])
-        'ALA2'
-        >>> ImportGRADE.make_unique_name('ALA', ['ala'] + ['ala{}'.format(n) for n in range(1, 10)])
-        'AL10'
         """
         resi_name = name[:3]
         num = 0
@@ -1196,12 +1090,6 @@ class ImportGRADE():
 
 if __name__ == '__main__':
     """
-    import doctest
-    failed, attempted = doctest.testmod()  # verbose=True)
-    if failed == 0:
-        print('passed all {} tests!'.format(attempted))
-    else:
-        print('{} of {} tests failed'.format(failed, attempted))
     #homedir = expanduser("~")
     #userdb_path = os.path.join(homedir, "dsr_db.txt")
     """

@@ -39,9 +39,6 @@ def get_current_dsr_version(silent=False):
     """
     determines the current version of DSR on the web server
 
-    >>> get_current_dsr_version()
-    '202'
-
     Returns
     -------
     version number
@@ -62,8 +59,6 @@ def is_update_needed(silent=False):
     """
     Decides if an update of DSR is needed.
     :return: bool
-    >>> is_update_needed()
-    False
     """
     try:
         version = int(get_current_dsr_version(silent))
@@ -79,8 +74,6 @@ def is_update_needed(silent=False):
 def update_dsr(force=False, version=None):
     """
     Updates the running DSR to the current version on the web server.
-    #>>> update_dsr(force=True)
-    #True
     """
     if not version:
         version = get_current_dsr_version()
@@ -112,8 +105,6 @@ def get_system():
     """
     Gets the currently running operating system
     :return: system
-    >>> get_system()
-    'win'
     """
     import platform
     plat = platform.system()
@@ -182,9 +173,6 @@ def get_update_package(version, destdir=None, post=True):
     :param destdir: Optional destdir instead of DSR_DIR
     :type version: int or string
     :return True/False
-
-    >>> get_update_package('202')
-    True
     """
     try:
         dsrdir = os.environ["DSR_DIR"]
@@ -239,7 +227,9 @@ def check_checksum(tmpfile, version):
     """
     # download SHA file:
     response2 = _urlopen('{}/DSR-{}-sha512.sha'.format(urlprefix, version), timeout=30)
-    downloaded_sha = response2.read()
+    # The SHA file contains the hex digest, optionally followed by a file name like in sha512sum output:
+    sha_text = response2.read().decode('ascii', errors='replace').split()
+    downloaded_sha = sha_text[0].lower() if sha_text else ''
     # Checksum for program package:
     tgz_sha = sha512_checksum(tmpfile.name)
     return downloaded_sha, tgz_sha
@@ -252,22 +242,9 @@ def sha512_checksum(filename, block_size=65536):
     :param filename:
     :param block_size:
     :return: str
-
-    >>> sha512_checksum("../DSR-207.tar.gz")
-    'e8d14033578e0ecce0d6c123a947060f9883fa735d1d3226b4f03f08a7eacecd'
     """
     sha512 = hashlib.sha512()
     with open(filename, 'rb') as f:
         for block in iter(lambda: f.read(block_size), b''):
             sha512.update(block)
     return sha512.hexdigest()
-
-
-if __name__ == '__main__':
-    import doctest
-
-    failed, attempted = doctest.testmod()  # verbose=True)
-    if failed == 0:
-        print('passed all {} tests!'.format(attempted))
-    else:
-        print('{} of {} tests failed'.format(failed, attempted))

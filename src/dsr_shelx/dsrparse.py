@@ -171,52 +171,6 @@ class DSRParser(object):
         """
         returns the different parameters from the dsr command as dict
         It needs find_commands() and find_atoms() to parse the line.
-
-        >>> reslist = [r'rem dsr put oc(cf3)3 with o1 c1 c2 c3 c4 on O1_3 c1_3 q6 Q4 q7 resi cf3 =', r'  PART 2 occ -31']
-        >>> dsrp = DSRParser(reslist)
-        >>> dic = dsrp.all
-        >>> l = sorted(dic)
-        >>> for i in l:
-        ...     print('{}: '.format(i), dic[i])
-        command:  PUT
-        dfix:  False
-        fragment:  OC(CF3)3
-        occupancy:  -31
-        part:  2
-        resi:  ['CF3']
-        source:  ['O1', 'C1', 'C2', 'C3', 'C4']
-        split:  False
-        target:  ['O1_3', 'C1_3', 'Q6', 'Q4', 'Q7']
-
-        >>> dsrp = DSRParser(['rem dsr put ch2Cl2 with C1 cL2 cl1 on C1 C2 Cl3 ParT 1 reSi ocC 21'])
-        >>> dic = dsrp.all
-        >>> l = sorted(dic)
-        >>> for i in l:
-        ...     print('{}: '.format(i), dic[i])
-        command:  PUT
-        dfix:  False
-        fragment:  CH2CL2
-        occupancy:  21
-        part:  1
-        resi:  []
-        source:  ['C1', 'CL2', 'CL1']
-        split:  False
-        target:  ['C1', 'C2', 'CL3']
-
-        >>> dsrp = DSRParser(['rem dsr put ch2Cl2 with C1 cL2 cl1 on C1 C2 Cl3 ParT 1  ocC 21'])
-        >>> dic = dsrp.all
-        >>> l = sorted(dic)
-        >>> for i in l:
-        ...     print('{}: '.format(i), dic[i])
-        command:  PUT
-        dfix:  False
-        fragment:  CH2CL2
-        occupancy:  21
-        part:  1
-        resi:  False
-        source:  ['C1', 'CL2', 'CL1']
-        split:  False
-        target:  ['C1', 'C2', 'CL3']
         """
         source = None
         if self.cf3_active:
@@ -404,14 +358,3 @@ class DSRParser(object):
         :return: dict
         """
         return self.dsr_dict
-
-
-if __name__ == '__main__':
-
-    import doctest
-
-    failed, attempted = doctest.testmod()  # verbose=True)
-    if failed == 0:
-        print('passed all {} tests!'.format(attempted))
-    else:
-        print('{} of {} tests failed'.format(failed, attempted))

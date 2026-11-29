@@ -95,3 +95,9 @@ def test_list_file(tmp_path, clockwise, bondvector):
 ])
 def test_format_atom_names(part, resinum, names):
     assert format_atom_names(['C1', 'O1'], part, resinum) == names
+
+
+def test_make_flat_restraints_benzene():
+    gdb = ParseDB(str(REPO_DIR / 'src' / 'dsr_shelx' / 'dsr_db.txt'))
+    flats = Restraints('benzene', gdb).make_flat_restraints()
+    assert sorted(flats) == [['C1', 'C2', 'C3', 'C4'], ['C3', 'C4', 'C5', 'C6']]

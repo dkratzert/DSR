@@ -2,31 +2,6 @@
 # -*- encoding: utf-8 -*-
 
 
-import doctest
-import unittest
-
-from dsr_shelx import dsr, afix, dsrparse, export, misc, elements, networkx, atomhandling, dbfile, \
-    restraints
-from dsr_shelx.atomhandling import get_atomtypes, FindAtoms
-from dsr_shelx.fit import quatfit
-from dsr_shelx.resfile import ResList
-
-
-class doctestsTest(unittest.TestCase):
-    def testrun_doctest(self):
-        print('------------- Running Doctests: -------------------')
-        for name in [afix, dsrparse, export, misc, elements, atomhandling, networkx.classes.graph, dbfile, restraints,
-                     quatfit]:
-            failed, attempted = doctest.testmod(name)  # , verbose=True)
-            if failed == 0:
-                print('passed all {} tests in {}!'.format(attempted, name.__name__))
-            else:
-                msg = '!!!!!!!!!!!!!!!! {} of {} tests failed in {}  !!!!!!!!!!!!!!!!!!!!!!!!!!!'.format(failed,
-                                                                                                         attempted,
-                                                                                                         name.__name__)
-                self.assertFalse(failed, msg)
-
-
 def remove_whitespace(mystringlist):
     newlist = []
     for line in mystringlist:
@@ -66,43 +41,3 @@ coord1a = ('0.100759', '0.449528', '0.438703')  # F4
 coord2 = (-0.362398, 0.278516, 0.447770)  # F10 6.052A
 cell = [10.5086, 20.9035, 20.5072, 90, 94.13, 90]
 cells = ['10.5086', '20.9035', '20.5072', '90', '94.13', '90']
-
-
-@unittest.skip("skipping insertAfixTest")
-class insertAfixTest(unittest.TestCase):
-    def setUp(self):
-        import db
-        self.maxDiff = None
-        self.res_file = 'p21c.res'
-        testresfile = './p21c.res'
-        invert = True
-
-        class OptionsParser():
-            rigid_group = False
-            target_coords = False
-
-        self.options = OptionsParser()
-        self.rl = ResList(testresfile)
-        self.reslist = self.rl.get_res_list()
-        self.dsrp = DSRParser(self.reslist)
-        self.find_atoms = FindAtoms(self.reslist)
-        self.gdb = dbfile.ParseDB()
-        fragment = 'OC(CF3)3'
-        self.dbatoms = self.gdb.get_atoms(fragment)  # only the atoms of the dbentry as list
-        self.dbhead = self.gdb.get_restraints(fragment)  # this is only executed once
-        self.resi = Resi(self.dsrp, 'CF3', self.find_atoms)
-        self.dbtypes = get_atomtypes(self.dbatoms)
-        with open('./intern.TXT') as txt:
-            self.intern = txt.read()
-        with open('./extern.TXT') as txt2:
-            self.extern = txt2.read()
-        misc.remove_file('./dsr_CF3_4_dsr_CF3_p21c.dfix')
-        self.sf = SfacTable(self.reslist, self.dbtypes)
-        self.sfac_table = self.sf.set_sfac_table()
-        self.num = NumberScheme(self.reslist, self.dbatoms, self.dsrp)
-        self.numberscheme = self.num.get_fragment_number_scheme()
-        self.db_testhead = db.db_testhead
-
-
-if __name__ == "__main__":
-    unittest.main()

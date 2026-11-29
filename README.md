@@ -45,7 +45,6 @@ optional arguments:
   -l                    list names of all database entries
   -s "string"           search the database for a name
   -g                    keep group rigid (no restraints)
-  -u                    Update DSR to the most current version
   -n                    do not refine after fragment transfer
 ```
 

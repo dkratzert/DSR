@@ -4,6 +4,7 @@ from types import SimpleNamespace
 import pytest
 
 from dsr_shelx.atomhandling import FindAtoms
+from dsr_shelx.cf3fit import calc_ellipsoid_axes
 from tests.test_dsr import run_dsr, TESTS_DIR
 
 # Fractional coordinates from p21c.res:
@@ -41,3 +42,37 @@ def test_cf3_groups(tmp_path, monkeypatch, command, new_fluorines, expected):
     names = [atom[0] for atom in FindAtoms(lines).atoms_as_residues()['0']]
     assert len(names) == len(set(names))
     assert 'L.S.  8' in text
+
+
+ELLIPSOID_CELL = [10.5086, 20.9035, 20.5072, 90, 94.13, 90]
+ELLIPSOID_COORDS = [0.210835, 0.104067, 0.437922]
+ELLIPSOID_UVALS = [0.07243, 0.03058, 0.03216, -0.01057, -0.01708, 0.03014]
+
+
+def test_calc_ellipsoid_axes_longest():
+    assert calc_ellipsoid_axes(ELLIPSOID_COORDS, ELLIPSOID_UVALS, ELLIPSOID_CELL, longest=True) == \
+           [[0.24765096, 0.11383281, 0.43064756], [0.17401904, 0.09430119, 0.44519644]]
+
+
+def test_calc_ellipsoid_axes_all():
+    assert calc_ellipsoid_axes(ELLIPSOID_COORDS, ELLIPSOID_UVALS, ELLIPSOID_CELL, longest=False) == \
+           [[[0.24765096, 0.11383281, 0.43064756], [0.218406, 0.09626142, 0.43746127],
+             [0.21924358, 0.10514684, 0.44886868]],
+            [[0.17401904, 0.09430119, 0.44519644], [0.203264, 0.11187258, 0.43838273],
+             [0.20242642, 0.10298716, 0.42697532]]]
+
+
+def test_calc_ellipsoid_axes_non_positive_definite(capsys):
+    uvals = [0.07243, -0.03058, 0.03216, -0.01057, -0.01708, 0.03014]
+    assert calc_ellipsoid_axes(ELLIPSOID_COORDS, uvals, ELLIPSOID_CELL, longest=True) is False
+    assert capsys.readouterr().out == '\nEllipsoid is non positive definite!\n\n'
+
+
+def test_calc_ellipsoid_axes_needs_six_uij_values():
+    with pytest.raises(Exception, match='6 Uij values have to be supplied!'):
+        calc_ellipsoid_axes(ELLIPSOID_COORDS, ELLIPSOID_UVALS[:5], ELLIPSOID_CELL, longest=False)
+
+
+def test_calc_ellipsoid_axes_needs_six_cell_parameters():
+    with pytest.raises(Exception, match='cell needs six parameters!'):
+        calc_ellipsoid_axes(ELLIPSOID_COORDS, ELLIPSOID_UVALS, (10.5086, 20.9035, 90, 94.13, 90), longest=True)

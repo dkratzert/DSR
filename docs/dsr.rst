@@ -540,9 +540,6 @@ they occur.
 --g Keep the fragment as rigid group (AFIX 9). The fragment will only
 move as a whole. Restraints will be omitted.
 
---u Updates DSR to the most recent version if any available. (In Linux,
-you need super-user rights to perform an update)
-
 --n Only transfers the fragment. The fragment fit after the fragment
 transfer is disabled.
 

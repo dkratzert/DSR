@@ -84,6 +84,57 @@ class ExportTest(unittest.TestCase):
         self.assertListEqual(bigcell, cell1)
         self.assertListEqual(smallcell, cell2)
 
+    def testrun_expand_calced_cell_atoms(self):
+        export = Export(self.gdb)
+        atoms = export.expand_calced_cell([1, 1, 1, 90, 90, 90], self.gdb.get_atoms('benzene'))[1]
+        self.assertListEqual(atoms, [['C1', 1, 0.0176, -0.006618, 0.005344], ['C2', 1, 0.015724, -0.007554, 0.004762],
+                                     ['C3', 1, 0.015212, -0.006368, 0.003851], ['C4', 1, 0.016584, -0.004244, 0.00351],
+                                     ['C5', 1, 0.018464, -0.003288, 0.00408], ['C6', 1, 0.018976, -0.004464, 0.004998]])
+
+    def testrun_format_atoms_for_export(self):
+        export = Export(gdb=self.gdb)
+        atoms = self.gdb.get_atoms('toluene')
+        cell = self.gdb.get_cell('toluene')
+        self.assertListEqual(export.format_atoms_for_export(cell, atoms, gui=False),
+                             ['C1      6  1.7810   7.1491  12.0042',
+                              'C2      6  2.2009   8.3068  11.1376',
+                              'C3      6  1.2689   9.0217  10.3903',
+                              'C4      6  1.6422  10.0777   9.5884',
+                              'C5      6  2.9808  10.4443   9.5173',
+                              'C6      6  3.9205   9.7497  10.2541',
+                              'C7      6  3.5389   8.6909  11.0530'])
+        self.assertListEqual(export.format_atoms_for_export(cell, atoms, gui=True),
+                             ['C1 6 1.78099 7.14907 12.00423', 'C2 6 2.20089 8.30676 11.13758',
+                              'C3 6 1.26895 9.02168 10.39032', 'C4 6 1.64225 10.07768 9.58845',
+                              'C5 6 2.98081 10.44432 9.51725', 'C6 6 3.92045 9.74974 10.25408',
+                              'C7 6 3.53891 8.69091 11.05301'])
+
+    def testrun_export_resfile(self):
+        export = Export(gdb=self.gdb)
+        self.assertListEqual(export.export_resfile('water'), [
+            'TITL water\n', 'REM This file was exported by DSR version {}\n'.format(VERSION),
+            'REM Name: Water, H2O\n', 'REM Source: pbe1pbe/6-311++G(3df,3pd), Ilia A. Guzei\n', '\n',
+            'CELL 0.71073  50.0000  50.0000  50.0000  90.0000  90.0000  90.0000\n',
+            'ZERR    1.00   0.000    0.000    0.000    0.000    0.000    0.000\n',
+            'LATT  -1\n', 'SFAC O  H\n', 'UNIT 1  1 \n', 'REM  RESIDUE: H2O\n', 'REM Sum formula: O1 H2 \n',
+            'WGHT  0.1\n', 'FVAR  1.0\n', 'rem Restraints from DSR database:\n',
+            'DFIX 0.9584 0.001 O1 H1 O1 H2\nDFIX 1.5150 0.001 H1 H2\n',
+            'rem Restraints from atom connectivities:\n',
+            ['DFIX 0.9584 H1   O1  \n', 'DFIX 0.9584 O1   H2  \n', 'DANG 1.5151 H1   H2  \n'],
+            'rem end of restraints\n', '\n',
+            ['O1   1     0.00000   0.00000   0.00000   11.0   0.04\n',
+             'H1   2     0.01917   0.00000   0.00000   11.0   0.04\n',
+             'H2   2    -0.00478   0.01856   0.00000   11.0   0.04\n'],
+            '\nHKLF 0\nEND\n'])
+
+    def testrun_export_to_gui(self):
+        export = Export(gdb=self.gdb)
+        toluene = ('C1 6 1.78099 7.14907 12.00423;;C2 6 2.20089 8.30676 11.13758;;C3 6 1.26895 9.02168 10.39032;;'
+                   'C4 6 1.64225 10.07768 9.58845;;C5 6 2.98081 10.44432 9.51725;;C6 6 3.92045 9.74974 10.25408;;'
+                   'C7 6 3.53891 8.69091 11.05301')
+        self.assertEqual(export.export_to_gui(fragname='toluene'), toluene)
+        self.assertEqual(export.export_to_gui(fragname='TOLUENE'), toluene)
+
     @unittest.skip('This can fail because of user rights')
     def testrun_export_to_clip(self):
         """

@@ -77,3 +77,19 @@ def test_valid_part_and_occupancy(options, part, occ):
 def test_invalid_part_and_occupancy_exit(options):
     with pytest.raises(SystemExit):
         _parse('rem dsr put toluene with C1 C2 C3 on Q1 Q2 Q3 ' + options)
+
+
+@pytest.mark.parametrize('reslist, expected', [
+    ([r'rem dsr put oc(cf3)3 with o1 c1 c2 c3 c4 on O1_3 c1_3 q6 Q4 q7 resi cf3 =', r'  PART 2 occ -31'],
+     {'command': 'PUT', 'fragment': 'OC(CF3)3', 'source': ['O1', 'C1', 'C2', 'C3', 'C4'],
+      'target': ['O1_3', 'C1_3', 'Q6', 'Q4', 'Q7'], 'part': '2', 'dfix': False, 'occupancy': '-31',
+      'resi': ['CF3'], 'split': False}),
+    (['rem dsr put ch2Cl2 with C1 cL2 cl1 on C1 C2 Cl3 ParT 1 reSi ocC 21'],
+     {'command': 'PUT', 'fragment': 'CH2CL2', 'source': ['C1', 'CL2', 'CL1'], 'target': ['C1', 'C2', 'CL3'],
+      'part': '1', 'dfix': False, 'occupancy': '21', 'resi': [], 'split': False}),
+    (['rem dsr put ch2Cl2 with C1 cL2 cl1 on C1 C2 Cl3 ParT 1  ocC 21'],
+     {'command': 'PUT', 'fragment': 'CH2CL2', 'source': ['C1', 'CL2', 'CL1'], 'target': ['C1', 'C2', 'CL3'],
+      'part': '1', 'dfix': False, 'occupancy': '21', 'resi': False, 'split': False}),
+])
+def test_parse_dsr_line(reslist, expected):
+    assert DSRParser(reslist).all == expected

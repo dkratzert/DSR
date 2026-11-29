@@ -24,12 +24,6 @@ def add_residue_to_dfix(dfix_head, resinum):
     """
     Add a residue to a list of DFIX/DANG restraints
     DFIX 1.234 C1 C2 -> DFIX 1.234 C1_4 C2_4
-    >>> add_residue_to_dfix(['DFIX 1.456 C1 C2', 'DFIX 1.212 C3 C4'], 4)
-    ['DFIX  1.456  C1_4  C2_4\\n', 'DFIX  1.212  C3_4  C4_4\\n']
-    >>> add_residue_to_dfix(['DFIX 1.456 C1 C2', 'DFIX 1.212 C3 C4'], '5')
-    ['DFIX  1.456  C1_5  C2_5\\n', 'DFIX  1.212  C3_5  C4_5\\n']
-    >>> add_residue_to_dfix(['FLAT C6 C1 C2 C3', 'FLAT  C7  C1  C2  C3'], '2')
-    ['FLAT  C6_2  C1_2  C2_2  C3_2\\n', 'FLAT  C7_2  C1_2  C2_2  C3_2\\n']
     """
     newhead = []
     for line in dfix_head:
@@ -76,19 +70,6 @@ def remove_duplicate_restraints(reslist, restraints, residue_class=''):
     :param all_restraints: all restraints in the res file
     :type all_restraints:  list
     :return new_restr: list
-    >>> dbhead = ["SADI 0.02 C1 C2 C2 C3 C3 C4", "SADI 0.04 C1 C3 C3 C5", "DFIX 1.45 C1 C2"]
-    >>> all_restraints = ["SADI C1 C2 C2 C3 C3 C4", "SADI C1 C3 C3 C5", "DFIX C1 C2", "SADI C4 C5 C5 C6"]
-    >>> remove_duplicate_restraints(all_restraints, dbhead)
-    <BLANKLINE>
-    Already existing restraints were not applied again.
-    []
-
-    >>> all_restraints = ["SADI 0.02 C1 C2 C2 C3 C3 C4", "SADI 0.04 C1 C3 C3 C5", "DFIX 1.45 C1 C2"]
-    >>> dbhead = ["SADI C1 C2 C2 C3 C3 C4", "SADI C1 C3 C3 C5", "DFIX C1 C2", "SADI C4 C5 C5 C6"]
-    >>> remove_duplicate_restraints(all_restraints, dbhead)
-    <BLANKLINE>
-    Already existing restraints were not applied again.
-    ['SADI C4 C5 C5 C6']
     """
     modified = False
     new_restr = restraints[:]
@@ -120,13 +101,6 @@ def remove_stddev_from_restraint(restr):
 
     Returns list of restraints without standars deviation
     -------
-
-    >>> r = ['SADI', '0.02', 'C1', 'C2', 'C3', 'C4']
-    >>> r2 = ['SADI', 'C1', 'C2', 'C3', 'C4']
-    >>> remove_stddev_from_restraint(r)
-    ['SADI', 'C1', 'C2', 'C3', 'C4']
-    >>> remove_stddev_from_restraint(r2)
-    ['SADI', 'C1', 'C2', 'C3', 'C4']
     """
     new = []
     # find out where the atoms begin (leave out numbers):
@@ -175,11 +149,3 @@ def write_dbhead_to_file(dsrp, filename, dbhead, resi_class, resi_number):
         dfix_file.write("%s" % i)  # write the new file
     dfix_file.close()
     return filename
-
-
-if __name__ == '__main__':
-    import doctest
-
-    failed, attempted = doctest.testmod()  # verbose=True)
-    if failed == 0:
-        print('passed all {} tests!'.format(attempted))

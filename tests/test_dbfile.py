@@ -1,4 +1,7 @@
+import os
 import unittest
+
+import pytest
 
 from dsr_shelx import dbfile
 from dsr_shelx.atomhandling import rename_restraints_atoms
@@ -192,3 +195,87 @@ def test_check_sadi_consistence_good_entry(tmp_path):
 def test_sum_formula_in_order_of_appearance():
     gdb = dbfile.ParseDB(maindb_path='./src/dsr_shelx/dsr_db.txt')
     assert gdb.get_sum_formula('oc(cf3)3') == 'O1 C4 F9 '
+
+
+DSR_DB = './src/dsr_shelx/dsr_db.txt'
+
+
+@pytest.fixture(scope='module')
+def dsr_db():
+    return dbfile.ParseDB(DSR_DB)
+
+
+def test_parse(dsr_db):
+    water = dsr_db.parse(os.path.abspath(DSR_DB), 'dsr_db')['water']
+    assert water['name'] == 'Water, H2O'
+    assert water['comments'] == []
+    assert water['atoms'] == [['O1', 4, 0.0, 0.0, 0.0], ['H1', 2, 0.9584, 0.0, 0.0], ['H2', 2, -0.2392, 0.9281, 0.0]]
+    assert water['cell'] == [1.0, 1.0, 1.0, 90.0, 90.0, 90.0]
+    assert water['source'] == 'pbe1pbe/6-311++G(3df,3pd), Ilia A. Guzei'
+    assert water['resi'] == 'H2O'
+    assert water['restraints'] == ['DFIX 0.9584 0.001 O1 H1 O1 H2', 'DFIX 1.5150 0.001 H1 H2']
+    assert water['dbname'] == 'dsr_db'
+    assert water['hfix'] == []
+
+
+def test_iter(dsr_db):
+    assert [x for x in dsr_db][:3] == ['12-dichlorobenz', '12-difluorobenz', '12c4']
+
+
+def test_get_head_for_gui(dsr_db, capsys):
+    dsr_db.get_head_for_gui('benZene')
+    assert capsys.readouterr().out.split() == """
+    <tag> benzene </tag>
+    <comment> Benzene, Benzol, Phenyl, C6H6 </comment>
+    <source> UGEDEQ </source>
+    <cell> 1;;1;;1;;90;;90;;90 </cell>
+    <residue> BENZ </residue>
+    <dbtype> dsr_db </dbtype>
+    <restr> SADI 0.02 C1 C2 C2 C3 C3 C4 C4 C5 C5 C6 C6 C1;;SADI 0.04 C1 C5 C1 C3 C5 C3 C4 C2 C4 C6 C6 C2;;FLAT C1 > C6;;SIMU C1 > C6;;RIGU C1 > C6 </restr>
+    """.split()
+
+
+def test_get_hfixes(dsr_db):
+    assert dsr_db.get_hfixes('Adamantane', 'ADAM') == ['REM HFIX_ADAM 23 C2 C3 C4 C6 C8 C10',
+                                                       'REM HFIX_ADAM 13 C5 C7 C9']
+    assert dsr_db.get_hfixes('Adamantane', '') == ['REM HFIX 23 C2 C3 C4 C6 C8 C10', 'REM HFIX 13 C5 C7 C9']
+    assert dsr_db.get_hfixes('oc(cf3)3', '') == []
+
+
+def test_get_restraints(dsr_db):
+    assert dsr_db.get_restraints('Adamantane') == [
+        'SADI C1 C2 C1 C3 C1 C4 C5 C6 C6 C7 C7 C8 C8 C9 C9 C10 C10 C5 C2 C9 C3 C7 C4 C5',
+        'SADI 0.04 C2 C3 C3 C4 C4 C2 C5 C9 C9 C7 C7 C5 C6 C10 C6 C8 C8 C10',
+        'SADI 0.05 C5 C8 C7 C10 C9 C6', 'SIMU C1 > C10', 'RIGU C1 > C10']
+
+
+def test_get_atoms(dsr_db):
+    assert dsr_db.get_atoms('water', cartesian=False) == [['O1', 4, 0.0, 0.0, 0.0], ['H1', 2, 0.9584, 0.0, 0.0],
+                                                          ['H2', 2, -0.2392, 0.9281, 0.0]]
+    assert dsr_db.get_atoms('isoprop', cartesian=True) == [
+        ['O1', 1, 5.611626689944858, 4.650686219462244, 9.549527472636036],
+        ['C1', 1, 5.969103603542006, 3.2932494073414893, 9.793246423730249],
+        ['C2', 1, 4.814135175316713, 2.3627923165385942, 9.795180701119886],
+        ['C3', 1, 7.0650724256725805, 2.9180586416449548, 8.82997628369121]]
+
+
+def test_get_cell(dsr_db):
+    assert dsr_db.get_cell('water') == [1.0, 1.0, 1.0, 90.0, 90.0, 90.0]
+    with pytest.raises(SystemExit):
+        dsr_db.get_cell('foobar')
+
+
+def test_import_grade_name_and_resi_from_pdbfile(dsr_db):
+    grade = dbfile.ImportGRADE('./tests/test-data/ALA.gradeserver_all.tgz', dsr_db)
+    assert grade.get_name_from_pdbfile() == 'Alanine'
+    assert grade.get_resi_from_pdbfile() == 'ALA'
+
+
+@pytest.mark.parametrize('name, existing, result', [
+    ('ABCD', [], 'ABC'),
+    ('ABCD', ['abc'], 'ABC1'),
+    ('ALA', ['ala', 'ala1'], 'ALA2'),
+    ('ALA', ['ala'] + ['ala{}'.format(n) for n in range(1, 10)], 'AL10'),
+])
+def test_make_unique_name(name, existing, result):
+    assert dbfile.ImportGRADE.make_unique_name(name, existing) == result

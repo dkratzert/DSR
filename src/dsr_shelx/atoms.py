@@ -140,14 +140,6 @@ class Element():
 
         :param element:
         :type element:
-        
-        >>> el = Element()
-        >>> el.get_atomic_number('F')
-        9
-        >>> el.get_atomic_number('C')
-        6
-        >>> el.get_atomic_number('Q')
-        6
         '''
         for atomic_number, elements in list(self.element_base.items()):
             if element.upper() == elements[1].upper():
@@ -162,12 +154,6 @@ class Element():
 
         :param atomic_number: atomic number
         :type atomic_number: integer
-
-        >>> ele = Element()
-        >>> ele.get_element(7)
-        'N'
-        >>> ele.get_element(0)
-        'C'
         """
         el = self.element_base[atomic_number][1]
         if el == 'Q':
@@ -178,14 +164,6 @@ class Element():
     def get_atomlabel(self, input_atom):
         """
         converts an atom name like C12 to the element symbol C
-
-        >>> el = Element()
-        >>> el.get_atomic_number('N')
-        7
-        >>> el.get_atomic_number('Q')
-        1
-        >>> el.get_atomic_number('C')
-        6
         """
         elements = [x.upper() for x in atoms]
         atom=''
@@ -205,13 +183,3 @@ class Element():
         except IndexError:
             print(f'*** {atom} is not a valid atom! ***')
             raise KeyError
-    
-
-if __name__ == '__main__':
-    import doctest
-
-    failed, attempted = doctest.testmod()  # verbose=True)
-    if failed == 0:
-        print(f'passed all {attempted} tests!')
-    else:
-        print(f'{failed} of {attempted} tests failed')

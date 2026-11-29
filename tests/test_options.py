@@ -27,7 +27,6 @@ def parse(monkeypatch, *args):
     (['-l'], 'list_db', True),
     (['-lc'], 'list_db_csv', True),
     (['-ea'], 'export_all', True),
-    (['-u'], 'selfupdate', True),
     ([], 'res_file', False),
 ])
 def test_options(monkeypatch, args, option, value):

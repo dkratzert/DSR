@@ -1,5 +1,6 @@
 import unittest
 
+from dsr_shelx import elements
 from dsr_shelx.atomhandling import get_atomtypes, SfacTable, Elem_2_Sfac
 from dsr_shelx.atoms import Element
 from dsr_shelx.resfile import ResList
@@ -12,6 +13,11 @@ class TestElement(unittest.TestCase):
     def test_get_atomic_number_valid(self):
         self.assertEqual(self.element.get_atomic_number('F'), 9)
         self.assertEqual(self.element.get_atomic_number('C'), 6)
+        self.assertEqual(self.element.get_atomic_number('N'), 7)
+
+    def test_get_element(self):
+        self.assertEqual(self.element.get_element(7), 'N')
+        self.assertEqual(self.element.get_element(0), 'C')
 
     def test_get_number_from_q_peak(self):
         self.assertEqual(self.element.get_atomic_number('Q'), 6)
@@ -96,3 +102,12 @@ class get_atomtypesTest(unittest.TestCase):
     def testrun_neg2(self):
         with self.assertRaises(KeyError):
             get_atomtypes(self.bad_dbatoms2)
+
+
+def test_elements_module_functions():
+    assert elements.get_radius(6) == 0.75
+    assert elements.get_radius_from_element('F') == 0.71
+    assert elements.get_atomic_number('F') == 9
+    assert elements.get_element(7) == 'N'
+    assert elements.get_atomlabel('C12') == 'C'
+    assert elements.get_atomlabel('Te1+') == 'Te'

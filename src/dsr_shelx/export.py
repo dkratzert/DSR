@@ -58,11 +58,6 @@ class Export():
         TODO: make this crude hack more elegant!
         In calculated structure the cell is 1 1 1 90 90 90. Shelxle has problems
         with that when growing. So the cell is expanded to 50 50 50
-        >>> gdb = ParseDB('./src/dsr_shelx/dsr_db.txt')
-        >>> exp = Export(gdb)
-        >>> atoms = gdb.get_atoms('benzene')
-        >>> exp.expand_calced_cell([1, 1, 1, 90, 90, 90], atoms)
-        [[50, 50, 50, 90, 90, 90], [['C1', 1, 0.0176, -0.006618, 0.005344], ['C2', 1, 0.015724, -0.007554, 0.004762], ['C3', 1, 0.015212, -0.006368, 0.003851], ['C4', 1, 0.016584, -0.004244, 0.00351], ['C5', 1, 0.018464, -0.003288, 0.00408], ['C6', 1, 0.018976, -0.004464, 0.004998]]]
         """
         atoms = deepcopy(atoms)
         summe = int(sum(cell[0:3]))  # this is to detect calculated structures
@@ -97,24 +92,6 @@ class Export():
     def export_resfile(self, fragname):
         """
         exports a .res file from a database entry to be viewed in a GUI
-        #>>> db = ParseDB('./dsr_db.txt')
-        #>>> ex = Export(db)
-        #>>> ex.export_resfile('water') # doctest: +NORMALIZE_WHITESPACE +ELLIPSIS
-        ['TITL water\\n', 'REM This file was exported by DSR version ...\\n',
-        'REM Name: Water, H2O\\n', 'REM Source: pbe1pbe/6-311++G(3df,3pd), Ilia A. Guzei\\n',
-        '\\n', 'CELL 0.71073  50.0000  50.0000  50.0000  90.0000  90.0000  90.0000\\n',
-        'ZERR    1.00   0.000    0.000    0.000    0.000    0.000    0.000\\n',
-        'LATT  -1\\n', 'SFAC O  H\\n', 'UNIT 1  1 \\n', 'REM  RESIDUE: H2O\\n',
-        'REM Sum formula: H2 O1 \\n', 'WGHT  0.1\\n', 'FVAR  1.0\\n',
-        'rem Restraints from DSR database:\\n',
-        'DFIX 0.9584 0.001 O1 H1 O1 H2\\nDFIX 1.5150 0.001 H1 H2\\n',
-        'rem Restraints from atom connectivities:\\n',
-        ['DFIX 0.9584 H2   O1  \\n', 'DFIX 0.9584 H1   O1  \\n',
-        'DANG 1.5151 H1   H2  \\n'], 'rem end of restraints\\n', '\\n',
-        ['O1   1     0.00000   0.00000   0.00000   11.0   0.04\\n',
-        'H1   2     0.01917   0.00000   0.00000   11.0   0.04\\n',
-        'H2   2    -0.00478   0.01856   0.00000   11.0   0.04\\n'],
-        '\\nHKLF 0\\nEND\\n']
         """
         fragname = fragname.lower()
         cell = self._gdb.get_cell(fragname)
@@ -229,29 +206,6 @@ class Export():
         """
         Returns properly formated cartesian coordinates for fragment export.
         Atom;;number;;x;;y;;z
-
-        >>> gdb = ParseDB('./src/dsr_shelx/dsr_db.txt')
-        >>> atoms = gdb.get_atoms('toluene')
-        >>> cell = gdb.get_cell('toluene')
-        >>> exp = Export(gdb=gdb)
-        >>> exp.format_atoms_for_export(cell, atoms, gui=False) # doctest: +NORMALIZE_WHITESPACE +REPORT_NDIFF
-        ['C1      6  1.7810   7.1491  12.0042',
-         'C2      6  2.2009   8.3068  11.1376',
-         'C3      6  1.2689   9.0217  10.3903',
-         'C4      6  1.6422  10.0777   9.5884',
-         'C5      6  2.9808  10.4443   9.5173',
-         'C6      6  3.9205   9.7497  10.2541',
-         'C7      6  3.5389   8.6909  11.0530']
-        >>> exp.format_atoms_for_export(cell, atoms, gui=True) # doctest: +NORMALIZE_WHITESPACE +REPORT_NDIFF
-        ['C1 6 1.78099 7.14907 12.00423', 'C2 6 2.20089 8.30676 11.13758',
-        'C3 6 1.26895 9.02168 10.39032', 'C4 6 1.64225 10.07768 9.58845',
-        'C5 6 2.98081 10.44432 9.51725', 'C6 6 3.92045 9.74974 10.25408',
-        'C7 6 3.53891 8.69091 11.05301']
-        >>> exp.format_atoms_for_export(cell, atoms, gui=True) # doctest: +NORMALIZE_WHITESPACE +REPORT_NDIFF
-        ['C1 6 1.78099 7.14907 12.00423', 'C2 6 2.20089 8.30676 11.13758',
-        'C3 6 1.26895 9.02168 10.39032', 'C4 6 1.64225 10.07768 9.58845',
-        'C5 6 2.98081 10.44432 9.51725', 'C6 6 3.92045 9.74974 10.25408',
-        'C7 6 3.53891 8.69091 11.05301']
         """
         el = Element()
         atoms = deepcopy(atoms)
@@ -288,13 +242,6 @@ class Export():
     def export_to_gui(self, fragname):
         """
         exports atoms to output for the DSRGui
-        >>> gdb = ParseDB('./src/dsr_shelx/dsr_db.txt')
-        >>> exp = Export(gdb=gdb)
-        >>> print(exp.export_to_gui(fragname="toluene")) # doctest: +NORMALIZE_WHITESPACE +REPORT_NDIFF +ELLIPSIS
-        C1 6 1.78099 7.14907 12.00423;;C2 6 2.20089 8.30676 11.13758;;C3 6 1.26895 9.02168 10.39032;;C4
-        6 1.64225 10.07768 9.58845;;C5 6 2.98081 10.44432 9.51725;;C6 6 3.92045 9.74974 10.25408;;C7 6 3.53891 8.69091 11.05301
-        >>> print(exp.export_to_gui(fragname="TOLUENE")) # doctest: +NORMALIZE_WHITESPACE +REPORT_NDIFF +ELLIPSIS
-        C1 6 1.78099 7.14907 12.00423;;C2 6 2.20089 8.30676 11.13758;;C3 6 1.26895 9.02168 10.39032;;C4 6 1.64225 10.07768 9.58845;;C5 6 2.98081 10.44432 9.51725;;C6 6 3.92045 9.74974 10.25408;;C7 6 3.53891 8.69091 11.05301
         """
         fragname = fragname.lower()
         atoms = self.format_atoms_for_export(self._gdb.get_cell(fragname), self._gdb.get_atoms(fragname), gui=True)
@@ -340,13 +287,6 @@ class Export():
 if __name__ == '__main__':
 
     import sys
-    import doctest
-
-    failed, attempted = doctest.testmod()  # verbose=True)
-    if failed == 0:
-        print('passed all {} tests!'.format(attempted))
-    else:
-        print('{} of {} tests failed'.format(failed, attempted))
 
     sys.exit()
 

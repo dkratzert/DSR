@@ -802,13 +802,3 @@ class NumberScheme():
         for x, i in enumerate(aindex):
             orglist[i] = newatom[x]  # every ith aindex element is replaced by newatom[x] to retain original order
         return orglist
-
-
-if __name__ == '__main__':
-    import doctest
-
-    failed, attempted = doctest.testmod()  # verbose=True)
-    if failed == 0:
-        print('passed all {} tests!'.format(attempted))
-    else:
-        print('{} of {} tests failed'.format(failed, attempted))

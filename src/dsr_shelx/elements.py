@@ -567,9 +567,6 @@ def get_radius(atomic_number):
     """
     :type atomic_number: int
     Get the covalent radius in pm for the element.
-
-    >>> get_radius(6)
-    0.75
     """
     return num2covradius[atomic_number]
 
@@ -578,9 +575,6 @@ def get_radius_from_element(element):
     """
     :type element: str
     Returns the radius of an atom by its element name.
-
-    >>> get_radius_from_element('F')
-    0.71
     """
     return element2cov[element.capitalize()]
 
@@ -589,8 +583,6 @@ def get_atomic_number(element):
     """
     returns the atomic number from the element symbol
     :type element: str
-    >>> get_atomic_number('F')
-    9
     """
     return element2num[element]
 
@@ -599,8 +591,6 @@ def get_element(atomic_number):
     """
     returns the element symbol from the atomic number
     :type atomic_number: int
-    >>> get_element(7)
-    'N'
     """
     return num2element[atomic_number]
 
@@ -609,10 +599,6 @@ def get_atomlabel(input_atom):
     """
     converts an atom name like C12 to the element symbol C.
     :type input_atom: str
-    >>> get_atomlabel('C12')
-    'C'
-    >>> get_atomlabel('Te1+')
-    'Te'
     """
     atom = ''
     for x in input_atom:  # iterate over characters in i
@@ -631,13 +617,3 @@ def get_atomlabel(input_atom):
     except(IndexError):
         # print('*** {} is not a valid atom! ***'.format(atom))
         raise KeyError
-
-
-if __name__ == '__main__':
-    import doctest
-
-    failed, attempted = doctest.testmod()  # verbose=True)
-    if failed == 0:
-        print('passed all {} tests!'.format(attempted))
-    else:
-        print('{} of {} tests failed'.format(failed, attempted))

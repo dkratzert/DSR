@@ -75,10 +75,6 @@ class DSR(object):
         self.head_csv = self.options.head_for_gui
         if self.head_csv:
             self.fragment = self.head_csv
-        if self.options.selfupdate:
-            import selfupdate
-            selfupdate.update_dsr()
-            sys.exit()
         #################################
         self.maindb_path = ''
         self.userdb_path = ''
