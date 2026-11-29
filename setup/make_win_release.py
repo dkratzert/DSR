@@ -17,16 +17,6 @@ sys.path.insert(0, str(pth))
 
 from version import VERSION
 
-print("Updating version numbers to version {} ...".format(VERSION))
-
-#print("Linux deb... {}".format(VERSION))
-#process_debian_and_spec(debianpath)
-
-#print("windows iss... {}".format(VERSION))
-#process_iss(isspath)
-
-print("Version numbers updated.")
-
 
 def get_innosetup_path() -> str:
     """
