@@ -135,15 +135,6 @@ class ExportTest(unittest.TestCase):
         self.assertEqual(export.export_to_gui(fragname='toluene'), toluene)
         self.assertEqual(export.export_to_gui(fragname='TOLUENE'), toluene)
 
-    @unittest.skip('This can fail because of user rights')
-    def testrun_export_to_clip(self):
-        """
-        Exports the current fragment to the clipboard.
-        """
-        gdb = dbfile.ParseDB('./src/dsr_shelx/dsr_db.txt')
-        export = Export(gdb)
-        self.assertTrue(export.export_to_clip('benzene'))
-
 
 def test_write_res_file(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
