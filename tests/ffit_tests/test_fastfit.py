@@ -1,37 +1,39 @@
+import io
 import os
+import shlex
 import sys
 import unittest
-from contextlib import suppress
+from contextlib import redirect_stdout, suppress
 from pathlib import Path
+from unittest import mock
 
+from dsr_shelx.dsr import DSR
 from dsr_shelx.misc import copy_file, remove_file
+from dsr_shelx.options import OptionsParser
 
 sys.path.insert(1, os.path.join(sys.path[0], '..'))
 
 print(sys.version)
 
 
-# @unittest.skip("skipping dsr_complete_runs_Test ")
+def run_dsr(parameters):
+    """
+    Runs DSR in the current process with the given command line parameters.
+    This is much faster than starting a new Python interpreter for every run.
+    """
+    with mock.patch.object(sys, 'argv', ['dsr', *shlex.split(parameters)]):
+        with suppress(SystemExit):
+            DSR(OptionsParser(''))
+
+
 class dsr_complete_runs_ffit_Test(unittest.TestCase):
-    def setUpClass(_=None) -> None:
-        pass
-        """os.system(f'rsync -rumv --delete-after {"/Users/daniel/Documents/GitHub/DSR"} {"/Applications/"}')
-        os.system('rm /Applications/DSR/dsr')
-        os.system('cp /Users/daniel/Documents/GitHub/DSR/setup/dsr-mac /Applications/DSR/dsr')
-        os.system('chmod a+x /Applications/DSR/dsr')"""
 
     def setUp(self):
         self.maxDiff = None
         # remove this to view the results:
         # self.dsr = '/Applications/DSR/dsr'
         # self.dsr = 'D:\Programme\DSR\dsr'
-        if sys.platform.startswith('win'):
-            python = 'python'
-        else:
-            python = 'python3'
-        self.dsr = f'{python} src/dsr_shelx/dsr.py'
-        self.prefix='./tests/ffit_tests'
-        print(self.dsr)
+        self.prefix = './tests/ffit_tests'
 
         # 1 -r resi cf3 part 2 occ -31
         # 2 -r resi cf3 part 2 occ -31 dfix
@@ -92,7 +94,7 @@ class dsr_complete_runs_ffit_Test(unittest.TestCase):
         if hkl:
             copy_file(f'{self.prefix}/{hkl}.hkl', f'{self.prefix}/{nummer}a.hkl')
         copy_file(f'{self.prefix}/{nummer}.res', f'{self.prefix}/{nummer}a.res')
-        os.system(f'{self.dsr} {parameter} {self.prefix}/{nummer}a.res')
+        run_dsr(f'{parameter} {self.prefix}/{nummer}a.res')
         with open(f'{self.prefix}/{nummer}a.{ending}') as txt:
             a = txt.readlines()[limit_start:limit_end]
             a = [x.strip(' \n\r') for x in a]
@@ -192,16 +194,12 @@ class dsr_complete_runs_ffit_Test(unittest.TestCase):
 
         """
         print('8 ' * 10, 'start')
-        os.system(f"{self.dsr} -s tol > search.txt")
-        with open('search.txt') as txt:
-            se = txt.readlines()
-        good = False
-        print(''.join(se))
-        for line in se:
-            if line.startswith(" toluene           | Toluene, C7H8"):
-                good = True
-        if good:
-            remove_file('./search.txt')
+        output = io.StringIO()
+        with redirect_stdout(output):
+            run_dsr('-s tol')
+        se = output.getvalue().splitlines()
+        print('\n'.join(se))
+        good = any(line.startswith(" toluene           | Toluene, C7H8") for line in se)
         self.assertTrue(good, "Search text differs")
         print('8 ' * 10, 'ende')
 
@@ -215,8 +213,7 @@ class dsr_complete_runs_ffit_Test(unittest.TestCase):
         print('9 ' * 10, 'start')
         current_dir = Path(".").resolve()
         print(f'## Running test in: {current_dir}')
-        print(f"{self.dsr} -e tolUene")
-        os.system(f"{self.dsr} -e tolUene")
+        run_dsr('-e tolUene')
         ex = Path('toluene.res').read_text().splitlines(keepends=False)
         ex_erg = Path(f'{self.prefix}/toluene-erg.res').read_text().splitlines(keepends=False)
         del ex[1]  # line with the version number

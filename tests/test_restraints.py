@@ -44,11 +44,15 @@ def test_flat_restraints_do_not_depend_on_hash_seed():
     code = ('import sys; sys.path.insert(0, "src"); import dsr_shelx; from dbfile import ParseDB; '
             'from restraints import Restraints; gdb = ParseDB("src/dsr_shelx/dsr_db.txt"); '
             'print([Restraints(f, gdb).get_formated_flats() for f in ("pyrene", "c60", "dabco", "try")])')
+    # The processes run in parallel to save time:
+    processes = [subprocess.Popen([sys.executable, '-c', code], env=dict(os.environ, PYTHONHASHSEED=seed),
+                                  stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, cwd=REPO_DIR)
+                 for seed in ('1', '2', '3')]
     results = set()
-    for seed in ('1', '2', '3'):
-        env = dict(os.environ, PYTHONHASHSEED=seed)
-        results.add(subprocess.run([sys.executable, '-c', code], env=env, capture_output=True, text=True,
-                                   check=True, cwd=REPO_DIR).stdout)
+    for process in processes:
+        stdout, stderr = process.communicate()
+        assert process.returncode == 0, stderr
+        results.add(stdout)
     assert len(results) == 1
 
 
