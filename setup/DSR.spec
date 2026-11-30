@@ -32,9 +32,9 @@ cat > %name.sh << EOF
 export DSR_DIR=%_datadir/DSR
 PYTHON_EXE=\$(which python)
 if [ \$# -eq 0 ]; then
-    \$PYTHON_EXE \$DSR_DIR/dsr.py --help
+    "\$PYTHON_EXE" "\$DSR_DIR/dsr.py" --help
 else
-    \$PYTHON_EXE \$DSR_DIR/dsr.py \$*
+    "\$PYTHON_EXE" "\$DSR_DIR/dsr.py" "\$@"
 fi
 EOF
 

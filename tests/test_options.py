@@ -48,3 +48,35 @@ def test_error_prints_help(monkeypatch, capsys):
     with pytest.raises(SystemExit):
         parse(monkeypatch).error()
     assert 'Disordered Structure Refinement' in capsys.readouterr().out
+
+
+def test_help_shows_single_file_metavar(monkeypatch):
+    help_text = parse(monkeypatch).parser.format_help()
+    assert '-r "res file" ' in help_text
+    assert '["res file" ...]' not in help_text
+
+
+def test_update_option_is_ignored(monkeypatch):
+    options = parse(monkeypatch, '-u', '-r', 'p21c.res')
+    assert 'u' not in vars(options.all_options)
+    assert options.res_file == 'p21c.res'
+    assert '-u' not in options.parser.format_help()
+
+
+def test_update_option_alone_exits_silently(monkeypatch, capsys):
+    with pytest.raises(SystemExit) as exc:
+        parse(monkeypatch, '-u')
+    assert exc.value.code is None
+    assert capsys.readouterr() == ('', '')
+
+
+def test_shelxle_fit_call(monkeypatch, tmp_path):
+    """Arguments exactly as ShelXle's DSRGui::fitDSR() passes them via QProcess."""
+    shelxl = tmp_path / 'my progs' / 'shelxl'
+    options = parse(monkeypatch, '-shx', str(shelxl), '-target', '0.1', '0.2', '0.3',
+                    '-g', '-n', '-t', '-re', 'my file')
+    assert options.all_options.shelxl_ex == str(shelxl)
+    assert options.target_coords == [0.1, 0.2, 0.3]
+    assert options.rigid_group and options.no_refine and options.invert
+    assert options.external_restr == 'my file'
+    assert options.res_file is False

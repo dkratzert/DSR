@@ -23,11 +23,39 @@ try:
 except ImportError:
     print('\n*** Your Python version is incompatible with DSR! \nPlease use Python 2.7 or above. ***\n')
     sys.exit()
-from argparse import ArgumentParser, SUPPRESS
+from argparse import ArgumentParser, SUPPRESS, Action
 
 
+class JoinWordsAction(Action):
+    """
+    Takes a single value that may have been split into several words by the shell,
+    e.g. an unquoted path with spaces, and joins the words back into one string.
+    """
+    def __init__(self, option_strings, dest, joiner=' ', **kwargs):
+        self.joiner = joiner
+        super().__init__(option_strings, dest, nargs='+', **kwargs)
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        setattr(namespace, self.dest, self.joiner.join(values))
 
 
+class IgnoreAction(Action):
+    """
+    Accepts an option without a value and does nothing with it.
+    """
+    def __init__(self, option_strings, dest, **kwargs):
+        kwargs.update(nargs=0, default=SUPPRESS, help=SUPPRESS)
+        super().__init__(option_strings, dest, **kwargs)
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        pass
+
+
+class DSRHelpFormatter(RawTextHelpFormatter):
+    def _format_args(self, action, default_metavar):
+        if isinstance(action, JoinWordsAction):
+            return self._metavar_formatter(action, default_metavar)(1)[0]
+        return super()._format_args(action, default_metavar)
 
 class OptionsParser():
     """
@@ -37,7 +65,7 @@ class OptionsParser():
         self.progname = progname
         # search characters allowed: a-z A-Z 0-9 _ - , () {} [] ' " + * | = .
         self.allowed_chars = re.compile(r'^[\w\-,()\[\]{}\'\"+*|=.]+$')
-        self.parser = ArgumentParser(prog='dsr', formatter_class=RawTextHelpFormatter,
+        self.parser = ArgumentParser(prog='dsr', formatter_class=DSRHelpFormatter,
                                      description='{}\nDisordered Structure Refinement (DSR)\n'.format(progname)
                                      + '\nExample DSR .res file command line:'
                                      + '\nREM DSR PUT/REPLACE "Fragment" WITH C1 C2 C3 ON Q1 Q2 Q3 PART 1 OCC -21 ='
@@ -48,9 +76,9 @@ class OptionsParser():
                                      + sep_line
                                      , usage=SUPPRESS
                                      )
-        self.parser.add_argument("-r", dest="res_file", metavar='"res file"', nargs='+',
+        self.parser.add_argument("-r", dest="res_file", metavar='"res file"', action=JoinWordsAction,
                                  help="res file with DSR command", default='')
-        self.parser.add_argument("-re", dest="external_restr", metavar='"res file"', nargs='+',
+        self.parser.add_argument("-re", dest="external_restr", metavar='"res file"', action=JoinWordsAction,
                                  help="res file with DSR command (write restraints to external file)", default=False)
         self.parser.add_argument("-e", dest="export_fragment", metavar='"fragment"',
                                  help="export fragment as .res/.png file", default='')
@@ -62,7 +90,8 @@ class OptionsParser():
                                  help="import a fragment from GRADE (needs .tgz file)", default='')
         self.parser.add_argument("-l", dest="list_db", action="store_true",
                                  help="list names of all database entries", default=False)
-        self.parser.add_argument("-s", dest="search_string", metavar='"string"', nargs='+',
+        self.parser.add_argument("-s", dest="search_string", metavar='"string"',
+                                 action=JoinWordsAction, joiner='',
                                  help="search the database for a name", default='')
         self.parser.add_argument("-g", dest="rigid_group", help="keep group rigid (no restraints)",
                                  action="store_true", default=False)
@@ -70,18 +99,21 @@ class OptionsParser():
                                  help=SUPPRESS, default=False)
         self.parser.add_argument("-lc", dest="list_db_csv", action='store_true',
                                  help=SUPPRESS, default=False)
-        self.parser.add_argument("-x", dest="search_extern", nargs='+',
+        self.parser.add_argument("-x", dest="search_extern", action=JoinWordsAction, joiner='',
                                  help=SUPPRESS, default=False)
         self.parser.add_argument("-ah", dest="head_for_gui",
                                  help=SUPPRESS, default='')
-        # with nargs='+' it accepts space in path and returns a list:
-        self.parser.add_argument("-shx", dest="shelxl_ex", nargs='+',
+        self.parser.add_argument("-shx", dest="shelxl_ex", action=JoinWordsAction,
                                  help=SUPPRESS, default=False)
         self.parser.add_argument("-n", dest="no_refine", action="store_true",
                                  help="do not refine after fragment transfer", default=False)
         self.parser.add_argument("-target", dest="target", nargs='+', type=float,
                                  help=SUPPRESS, default=[])
+        # ShelXle's "Update DSR" button still runs "dsr -u":
+        self.parser.add_argument("-u", action=IgnoreAction)
         self._options = self.parser.parse_args()
+        if set(sys.argv[1:]) == {'-u'}:
+            sys.exit()
 
     def error(self):
         self.parser.print_help()
@@ -89,27 +121,15 @@ class OptionsParser():
 
     @property
     def res_file(self):
-        if self._options.res_file:
-            rpath = r' '.join(self._options.res_file)
-        else:
+        if not self._options.res_file:
             return False
-        try:
-            rpath = os.path.normpath(rpath)
-        except Exception:
-            rpath = None
-        return rpath.strip()
+        return os.path.normpath(self._options.res_file.strip())
 
     @property
     def external_restr(self):
-        if self._options.external_restr:
-            erpath = r' '.join(self._options.external_restr)
-        else:
+        if not self._options.external_restr:
             return False
-        try:
-            erpath = os.path.normpath(erpath)
-        except Exception:
-            erpath = None
-        return erpath
+        return os.path.normpath(self._options.external_restr.strip())
 
     @property
     def no_refine(self):
@@ -167,11 +187,9 @@ class OptionsParser():
         """
         Option to define the path of the shelxl executable
         """
-        spath = ''
-        if self._options.shelxl_ex:
-            spath = r' '.join(self._options.shelxl_ex)
-        else:
+        if not self._options.shelxl_ex:
             return False
+        spath = self._options.shelxl_ex.strip()
         if not os.access(spath, os.X_OK):
             try:
                 spath = misc.which(spath)
@@ -184,21 +202,20 @@ class OptionsParser():
     def search_string(self):
         if not self._options.search_string:
             return None
-        if not self.allowed_chars.match(''.join(self._options.search_string).strip()):
+        search = self._options.search_string.strip()
+        if not self.allowed_chars.match(search):
             print('*** Characters not allowed for searching. ***')
             sys.exit()
-        else:
-            return ''.join(self._options.search_string).strip()
+        return search
 
     @property
     def search_extern(self):
         if not self._options.search_extern:
             return None
-        if not self.allowed_chars.match(''.join(self._options.search_extern).strip()):
+        if not self.allowed_chars.match(self._options.search_extern.strip()):
             print('*** Characters not allowed for searching. ***')
             sys.exit()
-        else:
-            return ''.join(self._options.search_extern)
+        return self._options.search_extern
 
     @property
     def all_options(self) -> Namespace:
